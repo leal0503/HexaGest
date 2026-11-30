@@ -1,0 +1,347 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Personal del área | HEXAGEST
+{% endblock %}
+
+{% block contenido %}
+
+<!-- Encabezado del área -->
+
+<div class="encabezado-formulario">
+
+    <h1>Personal del área</h1>
+
+    <h2>{{ area.nombre }}</h2>
+
+    <p>
+        {{ area.descripcion|default:"Consulta del personal asignado al área de trabajo." }}
+    </p>
+
+</div>
+
+<!-- Indicadores generales -->
+
+<h2 class="titulo-seccion">
+    Resumen del personal
+</h2>
+
+<div class="indicadores-personal">
+
+    <div class="indicador-personal">
+        <span>Total de integrantes</span>
+        <strong>{{ total_personal }}</strong>
+    </div>
+
+    <div class="indicador-personal">
+        <span>Personal activo</span>
+        <strong>{{ total_activos }}</strong>
+    </div>
+
+    <div class="indicador-personal">
+        <span>Personal inactivo</span>
+        <strong>{{ total_inactivos }}</strong>
+    </div>
+
+</div>
+
+<!-- Indicadores dinámicos por cargo -->
+
+<h2 class="titulo-seccion">
+    Distribución por cargos
+</h2>
+
+<div class="indicadores-personal">
+
+    {% for indicador in indicadores_cargos %}
+
+        <div class="indicador-personal">
+
+            <span>{{ indicador.nombre }}</span>
+
+            <strong>{{ indicador.total }}</strong>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<!-- Filtros de búsqueda -->
+
+<div class="tarjeta panel-filtros-personal">
+
+    <h2>Filtros de búsqueda</h2>
+
+    <p>
+        Encuentra fácilmente al personal asignado
+        a esta área de trabajo.
+    </p>
+
+    <form method="GET">
+
+        <div class="filtros-personal">
+
+            <div class="campo-formulario">
+
+                <label for="busqueda">
+                    Buscar personal
+                </label>
+
+                <input
+                    type="search"
+                    id="busqueda"
+                    name="busqueda"
+                    class="form-control"
+                    placeholder="Nombre, apellido o usuario"
+                    value="{{ busqueda }}"
+                >
+
+            </div>
+
+            <div class="campo-formulario">
+
+                <label for="cargo">
+                    Cargo
+                </label>
+
+                <select
+                    name="cargo"
+                    id="cargo"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        Todos los cargos
+                    </option>
+
+                    {% for codigo, nombre in cargos_disponibles %}
+
+                        <option value="{{ codigo }}"
+                            {% if cargo_seleccionado == codigo %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ nombre }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="campo-formulario">
+
+                <label for="estado">
+                    Estado
+                </label>
+
+                <select
+                    name="estado"
+                    id="estado"
+                    class="form-control"
+                >
+
+                    <option value="">
+                        Todos los estados
+                    </option>
+
+                    <option value="activo"
+                        {% if estado_seleccionado == 'activo' %}
+                            selected
+                        {% endif %}
+                    >
+                        Activo
+                    </option>
+
+                    <option value="inactivo"
+                        {% if estado_seleccionado == 'inactivo' %}
+                            selected
+                        {% endif %}
+                    >
+                        Inactivo
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="acciones-filtros-personal">
+
+            <button type="submit"
+                    class="btn btn-dorado">
+
+                Buscar
+
+            </button>
+
+            <a href="{% url 'areas:personal_area' area.id %}"
+               class="btn btn-negro">
+
+                Limpiar filtros
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- Listado del personal -->
+
+<div class="tarjeta">
+
+    <h2>Personal asignado</h2>
+
+    <p>
+        Integrantes registrados en el área de
+        {{ area.nombre }}.
+    </p>
+
+    <div class="contador-resultados-personal">
+
+        Mostrando
+
+        <strong>{{ total_resultados }}</strong>
+
+        de
+
+        <strong>{{ total_personal }}</strong>
+
+        integrantes.
+
+    </div>
+
+    {% if personal %}
+
+        <div class="contenedor-tabla-personal">
+
+            <table class="tabla-hexagest">
+
+                <thead>
+
+                    <tr>
+                        <th>Número</th>
+                        <th>Nombre completo</th>
+                        <th>Usuario</th>
+                        <th>Cargo</th>
+                        <th>Correo electrónico</th>
+                        <th>Estado</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for integrante in personal %}
+
+                        <tr>
+
+                            <td>
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td>
+                                {{ integrante.get_full_name|default:integrante.username }}
+                            </td>
+
+                            <td>
+                                {{ integrante.username }}
+                            </td>
+
+                            <td>
+
+                                <span class="etiqueta-cargo">
+                                    {{ integrante.get_cargo_display }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ integrante.email|default:"Sin correo registrado" }}
+                            </td>
+
+                            <td>
+
+                                {% if integrante.is_active %}
+
+                                    <span class="estado-personal estado-activo">
+                                        Activo
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="estado-personal estado-inactivo">
+                                        Inactivo
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="sin-resultados-personal">
+
+            {% if busqueda or cargo_seleccionado or estado_seleccionado %}
+
+                <h3>No se encontraron resultados</h3>
+
+                <p>
+                    Ningún integrante coincide con
+                    los filtros seleccionados.
+                </p>
+
+                <a href="{% url 'areas:personal_area' area.id %}"
+                   class="btn btn-dorado">
+
+                    Limpiar filtros
+
+                </a>
+
+            {% else %}
+
+                <h3>No hay personal registrado</h3>
+
+                <p>
+                    Esta área todavía no tiene
+                    integrantes asignados.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- Regresar al inicio -->
+
+<div class="acciones-formulario">
+
+    <a href="{% url 'usuarios:inicio' %}"
+       class="btn btn-negro">
+
+        Volver al inicio
+
+    </a>
+
+</div>
+
+{% endblock %}

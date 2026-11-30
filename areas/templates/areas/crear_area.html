@@ -1,0 +1,98 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Crear área | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+        <h1>Registrar nueva área de trabajo</h1>
+        <p>
+            Configure una nueva área y los cargos
+            autorizados para pertenecer a ella.
+        </p>
+    </div>
+
+    <div class="tarjeta">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="campo-formulario">
+                <label for="{{ formulario.nombre.id_for_label }}">
+                    Nombre del área
+                </label>
+
+                {{ formulario.nombre }}
+                {{ formulario.nombre.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                <label for="{{ formulario.descripcion.id_for_label }}">
+                    Descripción
+                </label>
+
+                {{ formulario.descripcion }}
+                {{ formulario.descripcion.errors }}
+            </div>
+
+            <div class="campo-formulario">
+
+                <h3>Cargos permitidos en el área</h3>
+
+                <p class="ayuda-campo">
+                    Seleccione los cargos que podrán estar
+                    asignados a esta área de trabajo.
+                </p>
+
+                <div class="opciones-areas">
+
+                    {% for opcion in formulario.cargos_permitidos %}
+
+                        <label class="opcion-area">
+                            {{ opcion.tag }}
+                            <span>{{ opcion.choice_label }}</span>
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                {{ formulario.cargos_permitidos.errors }}
+
+            </div>
+
+            <div class="aviso-formulario">
+                Los cargos seleccionados determinarán qué
+                tipos de usuarios podrán pertenecer al área.
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn btn-dorado">
+                    Guardar área
+                </button>
+
+                <a href="{% url 'areas:listar_areas' %}"
+                   class="btn btn-negro">
+                    Cancelar
+                </a>
+
+                <a href="{% url 'usuarios:inicio' %}"
+                   class="btn btn-negro">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

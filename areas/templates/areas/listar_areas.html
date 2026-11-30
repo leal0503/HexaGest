@@ -1,0 +1,156 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Administrar áreas | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="encabezado-formulario">
+
+    <h1>Administración de áreas de trabajo</h1>
+
+    <p>
+        Consulte, registre y administre las áreas de trabajo
+        de la organización.
+    </p>
+
+</div>
+
+<div class="tarjeta">
+
+    <div class="acciones-listado">
+
+        <h2>Áreas registradas</h2>
+
+        <a href="{% url 'areas:crear_area' %}"
+           class="btn btn-dorado">
+            + Crear nueva área
+        </a>
+
+    </div>
+
+    {% if areas %}
+
+        <div class="tabla-responsive">
+
+            <table class="tabla-hexagest">
+
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Nombre del área</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for area in areas %}
+
+                        <tr>
+
+                            <td>{{ area.pk }}</td>
+
+                            <td>
+                                <strong>{{ area.nombre }}</strong>
+                            </td>
+
+                            <td>
+                                {{ area.descripcion|default:"Sin descripción" }}
+                            </td>
+
+                            <td>
+
+                                {% if area.activa %}
+
+                                    <span class="estado-activo">
+                                        Activa
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="estado-inactivo">
+                                        Inactiva
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="acciones-tabla">
+
+                                    <a href="{% url 'areas:editar_area' area.id %}"
+                                       class="btn btn-dorado">
+                                        Editar
+                                    </a>
+
+                                    {% if area.activa %}
+
+                                        <form method="POST"
+                                              action="{% url 'areas:desactivar_area' area.id %}"
+                                              onsubmit="return confirm('¿Deseas desactivar esta área?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="btn btn-desactivar">
+                                                Desactivar
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <form method="POST"
+                                              action="{% url 'areas:reactivar_area' area.id %}"
+                                              onsubmit="return confirm('¿Deseas reactivar esta área?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="btn btn-reactivar">
+                                                Reactivar
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="aviso-formulario">
+            No hay áreas de trabajo registradas.
+        </div>
+
+    {% endif %}
+
+</div>
+
+<div class="acciones-formulario">
+
+    <a href="{% url 'usuarios:inicio' %}"
+       class="btn btn-negro">
+        Volver al inicio
+    </a>
+
+</div>
+
+{% endblock %}

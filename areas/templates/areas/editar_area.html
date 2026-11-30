@@ -1,0 +1,103 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Editar área | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+
+        <h1>Editar área de trabajo</h1>
+
+        <h2>{{ area.nombre }}</h2>
+
+        <p>
+            Actualice la información y los cargos
+            permitidos en esta área.
+        </p>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="campo-formulario">
+                <label for="{{ formulario.nombre.id_for_label }}">
+                    Nombre del área
+                </label>
+
+                {{ formulario.nombre }}
+                {{ formulario.nombre.errors }}
+            </div>
+
+            <div class="campo-formulario">
+                <label for="{{ formulario.descripcion.id_for_label }}">
+                    Descripción
+                </label>
+
+                {{ formulario.descripcion }}
+                {{ formulario.descripcion.errors }}
+            </div>
+
+            <div class="campo-formulario">
+
+                <h3>Cargos permitidos en el área</h3>
+
+                <p class="ayuda-campo">
+                    Modifique los cargos autorizados para
+                    pertenecer a esta área de trabajo.
+                </p>
+
+                <div class="opciones-areas">
+
+                    {% for opcion in formulario.cargos_permitidos %}
+
+                        <label class="opcion-area">
+                            {{ opcion.tag }}
+                            <span>{{ opcion.choice_label }}</span>
+                        </label>
+
+                    {% endfor %}
+
+                </div>
+
+                {{ formulario.cargos_permitidos.errors }}
+
+            </div>
+
+            <div class="aviso-formulario">
+                No podrá retirar un cargo mientras existan
+                usuarios asignados al área con dicho cargo.
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn btn-dorado">
+                    Guardar cambios
+                </button>
+
+                <a href="{% url 'areas:listar_areas' %}"
+                   class="btn btn-negro">
+                    Cancelar
+                </a>
+
+                <a href="{% url 'usuarios:inicio' %}"
+                   class="btn btn-negro">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
