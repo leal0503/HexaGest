@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis presupuestos</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Presupuestos de mis áreas asignadas</h2>
+
+    <p>
+        Jefe de área:
+        {{ request.user.get_full_name|default:request.user.username }}
+    </p>
+
+    {% if presupuestos %}
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Área</th>
+                    <th>Presupuesto asignado</th>
+                    <th>Administrar conceptos</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for presupuesto in presupuestos %}
+                    <tr>
+                        <td>{{ presupuesto.area.nombre }}</td>
+
+                        <td>
+                            ${{ presupuesto.valor_asignado|floatformat:2 }}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'presupuestos:gestionar_conceptos' presupuesto.id %}">
+                                Administrar conceptos
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>
+            No tienes presupuestos asignados a tus áreas.
+            Comunícate con el Director general.
+        </p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">Volver al inicio</a>
+
+</body>
+</html>

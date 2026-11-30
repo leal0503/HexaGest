@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de presupuestos</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Historial de movimientos de presupuesto</h2>
+
+    {% if movimientos %}
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Fecha y hora</th>
+                    <th>Área</th>
+                    <th>Concepto</th>
+                    <th>Responsable</th>
+                    <th>Acción</th>
+                    <th>Valor anterior</th>
+                    <th>Valor nuevo</th>
+                    <th>Observación</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for movimiento in movimientos %}
+                    <tr>
+                        <td>{{ movimiento.fecha_movimiento|date:"d/m/Y H:i" }}</td>
+                        <td>{{ movimiento.presupuesto.area }}</td>
+                        <td>
+                            {% if movimiento.concepto %}
+                                {{ movimiento.concepto.nombre }}
+                            {% else %}
+                                Presupuesto del área
+                            {% endif %}
+                        </td>
+                        <td>{{ movimiento.responsable }}</td>
+                        <td>{{ movimiento.get_accion_display|default:movimiento.accion }}</td>
+                        <td>
+                            {% if movimiento.valor_anterior != None %}
+                                ${{ movimiento.valor_anterior|floatformat:2 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if movimiento.valor_nuevo != None %}
+                                ${{ movimiento.valor_nuevo|floatformat:2 }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>{{ movimiento.observacion|default:"Sin observaciones" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+        <p>No hay movimientos registrados en los presupuestos.</p>
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">Volver al inicio</a>
+
+</body>
+</html>

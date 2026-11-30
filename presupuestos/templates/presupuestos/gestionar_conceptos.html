@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrar conceptos de gasto</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Planificación de gastos del área</h2>
+
+    <p><strong>Área:</strong> {{ presupuesto.area }}</p>
+
+    <p>
+        <strong>Presupuesto asignado:</strong>
+        ${{ presupuesto.valor_asignado|floatformat:2 }}
+    </p>
+
+    <hr>
+
+    <h3>Resumen del presupuesto</h3>
+
+    <p>
+        <strong>Total planificado:</strong>
+        ${{ total_planificado|floatformat:2 }}
+    </p>
+
+    <p>
+        <strong>Disponible por planificar:</strong>
+        ${{ disponible|floatformat:2 }}
+    </p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <hr>
+
+    <h3>Registrar nuevo concepto de gasto</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar concepto</button>
+    </form>
+
+    <hr>
+
+    <h3>Conceptos de gasto registrados</h3>
+
+    {% if conceptos %}
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th>Descripción</th>
+                    <th>Valor planificado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for concepto in conceptos %}
+                    <tr>
+                        <td>{{ concepto.nombre }}</td>
+                        <td>{{ concepto.descripcion|default:"Sin descripción" }}</td>
+                        <td>
+                            ${{ concepto.valor_planificado|floatformat:2 }}
+                        </td>
+                        <td>
+                            {% if concepto.activo %}
+                                Activo
+                            {% else %}
+                                Inactivo
+                            {% endif %}
+                        </td>
+                        <td>
+     <td>
+        <a href="{% url 'presupuestos:editar_concepto' presupuesto.id concepto.id %}">
+            Editar
+        </a>
+
+    <form method="POST"
+          action="{% url 'presupuestos:eliminar_concepto' presupuesto.id concepto.id %}"
+          onsubmit="return confirm('¿Estás seguro de eliminar este concepto?');">
+
+        {% csrf_token %}
+
+        <button type="submit">Eliminar</button>
+    </form>
+</td>
+
+    {% csrf_token %}
+
+    <button type="submit">Eliminar</button>
+
+</form>
+
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>Aún no hay conceptos de gasto registrados.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">Volver al inicio</a>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar concepto de gasto</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Modificar concepto de gasto</h2>
+
+    <p><strong>Área:</strong> {{ presupuesto.area }}</p>
+    <p><strong>Concepto:</strong> {{ concepto.nombre }}</p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar cambios</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'presupuestos:gestionar_conceptos' presupuesto.id %}">
+        Volver a los conceptos
+    </a>
+
+</body>
+</html>

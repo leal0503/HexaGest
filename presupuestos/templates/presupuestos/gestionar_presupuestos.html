@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de presupuestos</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Asignación de presupuestos por área</h2>
+
+    <p>
+        Director general:
+        {{ request.user.get_full_name|default:request.user.username }}
+    </p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <h3>Asignar o actualizar presupuesto</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit">
+            Guardar presupuesto
+        </button>
+    </form>
+
+    <hr>
+
+    <h3>Presupuestos asignados</h3>
+
+    {% if presupuestos %}
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Área</th>
+                    <th>Presupuesto asignado</th>
+                    <th>Estado</th>
+                    <th>Última actualización</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for presupuesto in presupuestos %}
+                    <tr>
+                        <td>{{ presupuesto.id }}</td>
+                        <td>{{ presupuesto.area }}</td>
+                        <td>
+                            ${{ presupuesto.valor_asignado|floatformat:2 }}
+                        </td>
+                        <td>
+                            {% if presupuesto.activo %}
+                                Activo
+                            {% else %}
+                                Inactivo
+                            {% endif %}
+                        </td>
+                        <td>
+                            {{ presupuesto.fecha_actualizacion|date:"d/m/Y H:i" }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>Aún no se han asignado presupuestos a las áreas.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">
+        Volver al inicio
+    </a>
+
+</body>
+</html>

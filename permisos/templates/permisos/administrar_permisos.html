@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Administrar permisos</title>
+</head>
+<body>
+<div style="text-align: right;">
+    <form method="POST" action="{% url 'usuarios:cerrar_sesion' %}">
+        {% csrf_token %}
+        <button type="submit">Cerrar sesión</button>
+    </form>
+</div>
+
+    <h1>Administración de permisos</h1>
+
+
+    <h2>Gestión de usuarios</h2>
+
+    <p>
+        Desde esta sección puedes registrar nuevos empleados
+        y asignarles sus cargos y áreas de trabajo.
+    </p>
+
+    <a href="{% url 'usuarios:crear_usuario' %}">
+        Crear nuevo usuario
+    </a>
+
+    <hr>
+
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <h2>Seleccionar usuario</h2>
+
+    <form method="GET">
+        {{ formulario_usuario.as_p }}
+        <button type="submit">Consultar permisos</button>
+    </form>
+
+    {% if usuario_seleccionado %}
+
+        <h2>Permisos de {{ usuario_seleccionado.username }}</h2>
+
+        <p>
+            Cargo: {{ usuario_seleccionado.get_cargo_display }}
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                name="usuario"
+                value="{{ usuario_seleccionado.pk }}"
+            >
+
+            {% for permiso in permisos %}
+
+                <h3>{{ permiso.modulo.nombre }}</h3>
+
+                {% if permiso.cargo %}
+                    <p>
+                        Permisos predeterminados del cargo:
+                        Consultar: {{ permiso.cargo.consultar|yesno:"Sí,No" }},
+                        Crear: {{ permiso.cargo.crear|yesno:"Sí,No" }},
+                        Modificar: {{ permiso.cargo.modificar|yesno:"Sí,No" }},
+                        Eliminar: {{ permiso.cargo.eliminar|yesno:"Sí,No" }}
+                    </p>
+                {% else %}
+                    <p>No hay permisos predeterminados para este módulo.</p>
+                {% endif %}
+
+                {{ permiso.formulario.as_p }}
+
+            {% endfor %}
+
+            <button type="submit">Guardar permisos personalizados</button>
+
+        </form>
+
+    {% endif %}
+
+    <br><br>
+
+<a href="{% url 'usuarios:inicio' %}">
+    Volver al inicio
+</a>
+
+</body>
+</html>

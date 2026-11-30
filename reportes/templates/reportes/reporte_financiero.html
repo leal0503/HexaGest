@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte financiero</title>
+</head>
+<body>
+
+    <div style="text-align: right;">
+        <form method="POST" action="{% url 'usuarios:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Reporte financiero por áreas</h2>
+
+    <p>
+        En este apartado se presenta el estado financiero
+        de los presupuestos asignados a las áreas de trabajo.
+    </p>
+
+    {% if reportes %}
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Área</th>
+                <th>Presupuesto asignado</th>
+                <th>Presupuesto planificado</th>
+                <th>Gastos comprometidos</th>
+                <th>Total desembolsado</th>
+                <th>Pendiente de desembolso</th>
+                <th>Saldo presupuestal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for reporte in reportes %}
+            <tr>
+                <td>{{ reporte.area.nombre }}</td>
+
+                <td>
+                    ${{ reporte.valor_asignado|floatformat:2 }}
+                </td>
+
+                <td>
+                    ${{ reporte.valor_planificado|floatformat:2 }}
+                </td>
+
+                <td>
+                    ${{ reporte.valor_comprometido|floatformat:2 }}
+                </td>
+
+                <td>
+                    ${{ reporte.valor_desembolsado|floatformat:2 }}
+                </td>
+
+                <td>
+                    ${{ reporte.saldo_pendiente|floatformat:2 }}
+                </td>
+
+                <td>
+                    ${{ reporte.saldo_presupuestal|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+
+        <p>No hay información presupuestal disponible para mostrar.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">
+        Volver al inicio
+    </a>
+
+</body>
+</html>
