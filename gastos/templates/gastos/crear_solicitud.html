@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar solicitud de gasto</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Registrar solicitud de gasto</h2>
+
+    <p>Funcionario: {{ request.user.username }}</p>
+    <p>Área asignada: {{ area.nombre }}</p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>
+            <strong>Concepto planificado</strong><br>
+            {{ formulario.concepto_planificado }}
+            {{ formulario.concepto_planificado.errors }}
+        </p>
+
+        <p>
+            {{ formulario.gasto_ocasional }}
+            {{ formulario.gasto_ocasional.label }}
+            {{ formulario.gasto_ocasional.errors }}
+        </p>
+
+        <p>
+            <strong>Nombre del gasto ocasional</strong><br>
+            {{ formulario.concepto }}
+            {{ formulario.concepto.errors }}
+        </p>
+
+        <p>
+            <strong>Descripción</strong><br>
+            {{ formulario.descripcion }}
+            {{ formulario.descripcion.errors }}
+        </p>
+
+        <p>
+            <strong>Valor solicitado</strong><br>
+            {{ formulario.valor_solicitado }}
+            {{ formulario.valor_solicitado.errors }}
+        </p>
+
+        <button type="submit">Enviar solicitud</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">Volver al inicio</a>
+
+</body>
+</html>

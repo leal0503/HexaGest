@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar desembolso</title>
+</head>
+<body>
+
+    <div style="text-align: right;">
+        <form method="POST" action="{% url 'usuarios:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Registrar desembolso</h2>
+
+    <p>Seleccione una solicitud aprobada y registre el valor que se ha pagado.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ formulario.as_p }}
+
+        <button type="submit">Guardar desembolso</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'ejecucion:listar_desembolsos' %}">
+        Volver a desembolsos
+    </a>
+
+</body>
+</html>

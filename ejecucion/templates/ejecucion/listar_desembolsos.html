@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seguimiento de desembolsos</title>
+</head>
+<body>
+
+    <div style="text-align: right;">
+        <form method="POST" action="{% url 'usuarios:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Seguimiento financiero de solicitudes</h2>
+
+    <a href="{% url 'ejecucion:registrar_desembolso' %}">
+        Registrar nuevo desembolso
+    </a>
+
+    <h3>Resumen de solicitudes aprobadas</h3>
+
+    {% if solicitudes %}
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Solicitud</th>
+                <th>Funcionario</th>
+                <th>Área</th>
+                <th>Valor solicitado</th>
+                <th>Valor aprobado</th>
+                <th>Total desembolsado</th>
+                <th>Saldo pendiente</th>
+                <th>Estado del pago</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for solicitud in solicitudes %}
+            <tr>
+                <td>#{{ solicitud.id }}</td>
+                <td>{{ solicitud.funcionario.username }}</td>
+                <td>{{ solicitud.area.nombre }}</td>
+                <td>${{ solicitud.valor_solicitado|floatformat:2 }}</td>
+                <td>${{ solicitud.valor_aprobado|floatformat:2 }}</td>
+                <td>${{ solicitud.total_desembolsado|floatformat:2 }}</td>
+                <td>${{ solicitud.saldo_pendiente_desembolso|floatformat:2 }}</td>
+                <td>{{ solicitud.estado_desembolso }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+        <p>No hay solicitudes aprobadas para mostrar.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>Historial de desembolsos registrados</h3>
+
+    {% if desembolsos %}
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Solicitud</th>
+                <th>Funcionario</th>
+                <th>Área</th>
+                <th>Valor desembolsado</th>
+                <th>Responsable</th>
+                <th>Fecha</th>
+                <th>Referencia</th>
+                <th>Observación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for desembolso in desembolsos %}
+            <tr>
+                <td>#{{ desembolso.solicitud.id }}</td>
+                <td>{{ desembolso.solicitud.funcionario.username }}</td>
+                <td>{{ desembolso.solicitud.area.nombre }}</td>
+                <td>${{ desembolso.valor_desembolsado|floatformat:2 }}</td>
+                <td>{{ desembolso.responsable.username }}</td>
+                <td>{{ desembolso.fecha_desembolso|date:"d/m/Y H:i" }}</td>
+                <td>{{ desembolso.referencia|default:"No registrada" }}</td>
+                <td>{{ desembolso.observacion|default:"Sin observaciones" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+        <p>Aún no hay desembolsos registrados.</p>
+    {% endif %}
+
+    <br>
+    <a href="{% url 'usuarios:inicio' %}">Volver al inicio</a>
+
+</body>
+</html>

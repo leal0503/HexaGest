@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis solicitudes</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Mis solicitudes de gastos</h2>
+
+    <p>Funcionario: {{ request.user.username }}</p>
+
+    {% if solicitudes %}
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Área</th>
+                    <th>Concepto</th>
+                    <th>Valor solicitado</th>
+                    <th>Fecha</th>
+                    <th>Estado</th>
+                    <th>Observación del jefe</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for solicitud in solicitudes %}
+                    <tr>
+                        <td>{{ solicitud.id }}</td>
+                        <td>{{ solicitud.area }}</td>
+                        <td>{{ solicitud.concepto }}</td>
+                        <td>${{ solicitud.valor_solicitado|floatformat:2 }}</td>
+                        <td>{{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+                        <td>{{ solicitud.get_estado_display }}</td>
+
+                        <td>
+                            {% for aprobacion in solicitud.aprobaciones.all %}
+                                {{ aprobacion.observacion|default:"Sin observaciones" }}
+                            {% empty %}
+                                Pendiente de revisión.
+                            {% endfor %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>Aún no has registrado solicitudes de gastos.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'gastos:crear_solicitud' %}">
+        Registrar nueva solicitud
+    </a>
+
+    <br><br>
+
+    <a href="{% url 'usuarios:inicio' %}">
+        Volver al inicio
+    </a>
+
+</body>
+</html>
