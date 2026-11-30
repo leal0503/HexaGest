@@ -1,0 +1,107 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes pendientes</title>
+</head>
+<body>
+
+    <h1>Sistema de Gestión de Gastos Empresariales</h1>
+
+    <h2>Solicitudes pendientes de aprobación</h2>
+
+    <p>
+        Jefe de área:
+        {{ request.user.get_full_name|default:request.user.username }}
+    </p>
+
+    {% if messages %}
+        {% for mensaje in messages %}
+            <p>{{ mensaje }}</p>
+        {% endfor %}
+    {% endif %}
+
+    {% if solicitudes %}
+
+        <table border="1" cellpadding="8">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Funcionario</th>
+                    <th>Área</th>
+                    <th>Concepto</th>
+                    <th>Descripción</th>
+                    <th>Valor solicitado</th>
+                    <th>Fecha de solicitud</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for solicitud in solicitudes %}
+                    <tr>
+                        <td>{{ solicitud.id }}</td>
+                        <td>{{ solicitud.funcionario }}</td>
+                        <td>{{ solicitud.area }}</td>
+                        <td>{{ solicitud.concepto }}</td>
+                        <td>{{ solicitud.descripcion }}</td>
+                        <td>${{ solicitud.valor_solicitado|floatformat:2 }}</td>
+                        <td>{{ solicitud.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+                        <td>{{ solicitud.get_estado_display }}</td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{% url 'aprobaciones:decidir_solicitud' solicitud.id %}">
+
+                                {% csrf_token %}
+
+                                <label>Observación o motivo:</label>
+
+                                <textarea
+                                    name="observacion"
+                                    rows="3"
+                                    placeholder="Escribe el motivo del rechazo o alguna observación."
+                                ></textarea>
+
+                                <br><br>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="APROBADA"
+                                >
+                                    Aprobar
+                                </button>
+
+                                <button
+                                    type="submit"
+                                    name="decision"
+                                    value="RECHAZADA"
+                                >
+                                    Rechazar
+                                </button>
+
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+
+        <p>No hay solicitudes pendientes para tus áreas asignadas.</p>
+
+    {% endif %}
+
+    <br>
+
+    <a href="{% url 'usuarios:inicio' %}">
+        Volver al inicio
+    </a>
+
+</body>
+</html>
