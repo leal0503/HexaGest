@@ -1,0 +1,145 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Funcionarios activos | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="encabezado-formulario">
+
+    <h1>Funcionarios activos de mis áreas</h1>
+
+    <p>
+        Consulte y administre los funcionarios que se
+        encuentran bajo su responsabilidad.
+    </p>
+
+</div>
+
+<div class="tarjeta">
+
+    <div class="acciones-listado">
+
+        <h2>Funcionarios activos ({{ funcionarios|length }})</h2>
+
+        <div class="acciones-tabla">
+
+            <a href="{% url 'usuarios:crear_funcionario_area' %}"
+               class="btn btn-dorado">
+                + Crear funcionario
+            </a>
+
+            <a href="{% url 'usuarios:listar_funcionarios_inactivos' %}"
+               class="btn btn-negro">
+                Funcionarios inactivos
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="tabla-responsive">
+
+        <table class="tabla-hexagest">
+
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Correo electrónico</th>
+                    <th>Área de trabajo</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for funcionario in funcionarios %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ funcionario.username }}</strong>
+                        </td>
+
+                        <td>{{ funcionario.first_name }}</td>
+
+                        <td>{{ funcionario.last_name }}</td>
+
+                        <td>
+                            {{ funcionario.email|default:"Sin correo" }}
+                        </td>
+
+                        <td>
+                            {% for area in funcionario.areas.all %}
+                                {{ area.nombre }}{% if not forloop.last %}, {% endif %}
+                            {% empty %}
+                                Sin área asignada
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            <span class="estado-activo">
+                                Activo
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <div class="acciones-tabla">
+
+                                <a href="{% url 'usuarios:editar_funcionario_area' funcionario.pk %}"
+                                   class="btn btn-dorado">
+                                    Editar
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'usuarios:desactivar_funcionario_area' funcionario.pk %}"
+                                      onsubmit="return confirm('¿Estás seguro de que deseas desactivar este funcionario?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-desactivar">
+                                        Desactivar
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="7">
+                            No tienes funcionarios activos
+                            asignados en tus áreas de trabajo.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="acciones-formulario">
+
+    <a href="{% url 'usuarios:inicio' %}"
+       class="btn btn-negro">
+        Volver al inicio
+    </a>
+
+</div>
+
+{% endblock %}

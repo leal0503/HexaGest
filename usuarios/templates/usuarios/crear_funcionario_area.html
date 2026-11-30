@@ -1,0 +1,57 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Crear funcionario | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+
+        <h1>Registrar nuevo funcionario</h1>
+
+        <p>
+            Registre un funcionario para una de las áreas
+            de trabajo bajo su responsabilidad.
+        </p>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% include 'componentes/campos_formulario.html' %}
+
+            <div class="aviso-formulario">
+                El nuevo usuario tendrá el cargo de Funcionario
+                y estará asignado a una sola área de trabajo.
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn btn-dorado">
+                    Crear funcionario
+                </button>
+
+                <a href="{% url 'usuarios:listar_funcionarios_area' %}"
+                   class="btn btn-negro">
+                    Cancelar
+                </a>
+
+                <a href="{% url 'usuarios:inicio' %}"
+                   class="btn btn-negro">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Ascender usuario | HEXAGEST
+{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+
+        <span class="etiqueta-bienvenida">
+            GESTIÓN DEL TALENTO HUMANO
+        </span>
+
+        <h1 style="margin-top: 12px;">
+            Ascender usuario
+        </h1>
+
+        <p>
+            Administre los cambios de cargo y las
+            responsabilidades del personal.
+        </p>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <div class="ficha-usuario">
+
+            <h3>Información del usuario</h3>
+
+            <div class="datos-usuario">
+
+                <div class="dato-usuario">
+                    <span>Nombre de usuario</span>
+                    <strong>{{ usuario.username }}</strong>
+                </div>
+
+                <div class="dato-usuario">
+                    <span>Nombre completo</span>
+                    <strong>
+                        {{ usuario.get_full_name|default:"Sin registrar" }}
+                    </strong>
+                </div>
+
+                <div class="dato-usuario">
+                    <span>Cargo actual</span>
+                    <strong>
+                        {{ usuario.get_cargo_display }}
+                    </strong>
+                </div>
+
+                <div class="dato-usuario">
+
+                    <span>Áreas actuales</span>
+
+                    <strong>
+
+                        {% for area in usuario.areas.all %}
+
+                            {{ area.nombre }}
+
+                            {% if not forloop.last %},
+                            {% endif %}
+
+                        {% empty %}
+
+                            Sin área asignada
+
+                        {% endfor %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <h2 class="titulo-seccion">
+            Cambio de cargo
+        </h2>
+
+        <div class="comparacion-cargos">
+
+            <div class="cargo-actual">
+
+                <small>CARGO ACTUAL</small>
+
+                <strong>
+                    {{ usuario.get_cargo_display }}
+                </strong>
+
+            </div>
+
+            <div class="flecha-ascenso">
+                &rarr;
+            </div>
+
+            <div class="cargo-nuevo">
+
+                <small>NUEVO CARGO</small>
+
+                <strong>
+
+                    {% if usuario.cargo == 'FUNCIONARIO' %}
+
+                        Jefe de área
+
+                    {% elif usuario.cargo == 'JEFE_AREA' %}
+
+                        Subdirector
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <form method="POST"
+              onsubmit="return confirm('¿Está seguro de confirmar este ascenso?');">
+
+            {% csrf_token %}
+
+            {{ formulario.non_field_errors }}
+
+            <div class="campo-formulario">
+
+                <label for="{{ formulario.cargo_nuevo.id_for_label }}">
+                    Nuevo cargo
+                </label>
+
+                {{ formulario.cargo_nuevo }}
+                {{ formulario.cargo_nuevo.errors }}
+
+            </div>
+
+            <div class="campo-formulario">
+
+                <fieldset style="border: 0; padding: 0; margin: 0;">
+
+                    <legend style="font-weight: 600; margin-bottom: 12px;">
+                        Áreas asignadas
+                    </legend>
+
+                    <div class="opciones-areas">
+
+                        {% for opcion in formulario.areas %}
+
+                            <label class="opcion-area"
+                                   for="{{ opcion.id_for_label }}">
+
+                                {% if usuario.cargo == 'FUNCIONARIO' %}
+
+                                    <input
+                                        type="radio"
+                                        name="{{ formulario.areas.html_name }}"
+                                        value="{{ opcion.data.value }}"
+                                        id="{{ opcion.id_for_label }}"
+                                        {% if opcion.data.selected %}
+                                            checked
+                                        {% endif %}
+                                        required
+                                    >
+
+                                {% else %}
+
+                                    {{ opcion.tag }}
+
+                                {% endif %}
+
+                                <span>
+                                    {{ opcion.choice_label }}
+                                </span>
+
+                            </label>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {{ formulario.areas.errors }}
+
+                    <small class="ayuda-campo">
+
+                        {% if usuario.cargo == 'FUNCIONARIO' %}
+
+                            Seleccione el área que administrará
+                            el nuevo jefe de área.
+
+                        {% elif usuario.cargo == 'JEFE_AREA' %}
+
+                            Seleccione una o varias áreas que
+                            supervisará el nuevo subdirector.
+
+                        {% endif %}
+
+                    </small>
+
+                </fieldset>
+
+            </div>
+
+            <div class="campo-formulario">
+
+                <label for="{{ formulario.motivo.id_for_label }}">
+                    Motivo del ascenso
+                </label>
+
+                {{ formulario.motivo }}
+                {{ formulario.motivo.errors }}
+
+                <small class="ayuda-campo">
+                    Esta información quedará registrada
+                    en el historial de ascensos.
+                </small>
+
+            </div>
+
+            <div class="aviso-formulario">
+
+                <strong>
+                    Actualización de responsabilidades y permisos
+                </strong>
+
+                <p>
+                    Al confirmar el ascenso, se actualizarán
+                    el cargo y las áreas asignadas.
+                </p>
+
+                <p>
+                    El usuario heredará los permisos
+                    correspondientes a su nuevo cargo.
+                </p>
+
+                <p>
+                    Su cuenta, contraseña e historial de
+                    actividades se conservarán.
+                </p>
+
+            </div>
+
+            <div class="acciones-formulario">
+
+                <a href="{% url 'usuarios:gestionar_ascensos' %}"
+                   class="btn btn-negro">
+                    Cancelar
+                </a>
+
+                <button type="submit"
+                        class="btn btn-dorado">
+                    Confirmar ascenso
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

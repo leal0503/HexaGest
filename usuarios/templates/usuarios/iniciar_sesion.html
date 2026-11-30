@@ -1,0 +1,178 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Iniciar sesión | HEXAGEST</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/hexagest.css' %}">
+
+</head>
+
+<body class="pagina-login">
+
+    <div class="contenedor-login">
+
+        <!-- LOGOTIPO CORPORATIVO -->
+
+        <div class="marca-login">
+
+            <img
+                src="{% static 'img/logo_hexagest.png' %}"
+                alt="HEXAGEST - Sistema de Gestión de Gastos Empresariales"
+                class="logo-login"
+            >
+
+        </div>
+
+        <!-- FORMULARIO DE ACCESO -->
+
+        <div class="tarjeta-login">
+
+            <h1>Bienvenido</h1>
+
+            <p class="descripcion-login">
+                Ingresa tus credenciales para acceder al sistema.
+            </p>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% if formulario.non_field_errors %}
+
+                    <div class="error-login">
+
+                        {% for error in formulario.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                <div class="campo-login">
+
+                    <label for="id_username">
+                        Usuario
+                    </label>
+
+                    <input
+                        type="text"
+                        name="username"
+                        id="id_username"
+                        placeholder="Ingresa tu usuario"
+                        value="{{ formulario.username.value|default_if_none:'' }}"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    >
+
+                    {{ formulario.username.errors }}
+
+                </div>
+
+                <div class="campo-login">
+
+                    <label for="id_password">
+                        Contraseña
+                    </label>
+
+                    <div class="campo-contrasena">
+
+                        <input
+                            type="password"
+                            name="password"
+                            id="id_password"
+                            placeholder="Ingresa tu contraseña"
+                            autocomplete="current-password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="mostrar-contrasena"
+                            id="boton-contrasena"
+                            onclick="alternarContrasena()"
+                            aria-controls="id_password"
+                            aria-pressed="false"
+                        >
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                    {{ formulario.password.errors }}
+
+                </div>
+
+                <button type="submit"
+                        class="boton-login">
+
+                    Iniciar sesión
+
+                </button>
+
+            </form>
+
+            <div class="seguridad-login">
+
+                Acceso exclusivo para usuarios autorizados.
+
+            </div>
+
+        </div>
+
+        <!-- PIE DE PÁGINA -->
+
+        <footer class="pie-login">
+
+            © {% now "Y" %} HEXAGEST
+
+            <p>Sistema de Gestión de Gastos Empresariales</p>
+
+        </footer>
+
+    </div>
+
+    <script>
+
+        function alternarContrasena() {
+
+            const campo = document.getElementById('id_password');
+
+            const boton = document.getElementById('boton-contrasena');
+
+            if (campo.type === 'password') {
+
+                campo.type = 'text';
+
+                boton.textContent = 'Ocultar';
+
+                boton.setAttribute('aria-pressed', 'true');
+
+            } else {
+
+                campo.type = 'password';
+
+                boton.textContent = 'Mostrar';
+
+                boton.setAttribute('aria-pressed', 'false');
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

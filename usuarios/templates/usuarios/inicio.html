@@ -1,0 +1,404 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Inicio | HEXAGEST
+{% endblock %}
+
+{% block contenido %}
+
+    <!-- BIENVENIDA -->
+
+    <section class="panel-bienvenida">
+
+        <span class="etiqueta-bienvenida">
+            PANEL DE CONTROL
+        </span>
+
+        <h1>
+            Bienvenido,
+            {{ request.user.get_full_name|default:request.user.username }}
+        </h1>
+
+        <p>
+            Sistema de Gestión de Gastos Empresariales
+        </p>
+
+                <span class="cargo-bienvenida">
+            {{ request.user.get_cargo_display }}
+        </span>
+
+    </section>
+
+
+    <!-- ÁREAS ASIGNADAS AL USUARIO -->
+
+    <section class="panel-areas-asignadas">
+
+        <h2 class="titulo-areas">
+
+            {% if request.user.cargo == 'DIRECTOR_GENERAL' %}
+
+                Áreas de la empresa
+
+            {% elif request.user.cargo == 'SUBDIRECTOR' %}
+
+                Áreas bajo supervisión
+
+            {% elif request.user.cargo == 'JEFE_AREA' %}
+
+                Área bajo mi responsabilidad
+
+            {% else %}
+
+                Mi área de trabajo
+
+            {% endif %}
+
+        </h2>
+
+        {% if areas_asignadas %}
+
+            <div class="cuadricula-areas-asignadas">
+
+                {% for area in areas_asignadas %}
+
+                    {% if puede_consultar_personal %}
+
+                        <a class="tarjeta-area-asignada"
+                           href="{% url 'areas:personal_area' area.id %}">
+
+                            <div class="informacion-area">
+
+                                <h3>{{ area.nombre }}</h3>
+
+                                <p>Consultar personal del área</p>
+
+                            </div>
+
+                            <span class="flecha-area">
+                                &rarr;
+                            </span>
+
+                        </a>
+
+                    {% else %}
+
+                        <div class="tarjeta-area-asignada area-informativa">
+
+                            <div class="informacion-area">
+
+                                <h3>{{ area.nombre }}</h3>
+
+                                <p>Área de trabajo asignada</p>
+
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+            <p class="cantidad-areas">
+
+                Total de áreas visibles: {{ total_areas }}
+
+            </p>
+
+        {% else %}
+
+            <p class="sin-areas">
+
+                No tienes áreas de trabajo activas asignadas.
+
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    <!-- DIRECTOR GENERAL -->
+
+    {% if request.user.cargo == 'DIRECTOR_GENERAL' %}
+
+        <h2 class="titulo-seccion">
+            Administración general
+        </h2>
+
+        <div class="cuadricula-modulos">
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:crear_usuario' %}">
+
+                <h3>Usuarios</h3>
+                <p>Crear nuevos usuarios del sistema.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+            <a class="tarjeta-modulo"
+   href="{% url 'usuarios:gestionar_ascensos' %}">
+
+    <h3>Gestionar ascensos</h3>
+    <p>Promover usuarios a cargos superiores y actualizar sus responsabilidades.</p>
+    <span>Acceder &rarr;</span>
+
+</a>
+
+            <a class="tarjeta-modulo"
+            href="{% url 'usuarios:historial_ascensos' %}">
+
+                <h3>Historial de ascensos</h3>
+                <p>Consultar los cambios de cargo y sus autorizaciones.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+            
+            
+
+            <a class="tarjeta-modulo"
+               href="{% url 'areas:listar_areas' %}">
+
+                <h3>Áreas de trabajo</h3>
+                <p>Administrar las áreas de la empresa.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:listar_funcionarios_traslado' %}">
+
+                <h3>Traslado de funcionarios</h3>
+                <p>Gestionar los cambios de área.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:historial_traslados_funcionarios' %}">
+
+                <h3>Historial de traslados</h3>
+                <p>Consultar los movimientos de funcionarios.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'presupuestos:gestionar_presupuestos' %}">
+
+                <h3>Presupuestos</h3>
+                <p>Asignar y administrar recursos financieros.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'presupuestos:historial_presupuestos' %}">
+
+                <h3>Historial de presupuestos</h3>
+                <p>Consultar los registros presupuestales.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'reportes:reporte_financiero' %}">
+
+                <h3>Reportes financieros</h3>
+                <p>Consultar la situación financiera de las áreas.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="/permisos/administrar/">
+
+                <h3>Permisos</h3>
+                <p>Administrar los accesos al sistema.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- SUBDIRECTOR -->
+
+    {% if request.user.cargo == 'SUBDIRECTOR' %}
+
+        <h2 class="titulo-seccion">
+            Administración de áreas supervisadas
+        </h2>
+
+        <div class="cuadricula-modulos">
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:listar_funcionarios_traslado' %}">
+
+                <h3>Traslado de funcionarios</h3>
+                <p>Gestionar los traslados autorizados.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'reportes:reporte_financiero' %}">
+
+                <h3>Reportes financieros</h3>
+                <p>Consultar las áreas bajo supervisión.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- JEFE DE ÁREA -->
+
+    {% if request.user.cargo == 'JEFE_AREA' %}
+
+        <h2 class="titulo-seccion">
+            Gestión de mi área
+        </h2>
+
+        <div class="cuadricula-modulos">
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:listar_funcionarios_area' %}">
+
+                <h3>Mis funcionarios</h3>
+                <p>Administrar los funcionarios del área.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:crear_funcionario_area' %}">
+
+                <h3>Crear funcionario</h3>
+                <p>Registrar un nuevo funcionario.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'usuarios:listar_funcionarios_inactivos' %}">
+
+                <h3>Funcionarios inactivos</h3>
+                <p>Consultar los funcionarios inactivos.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'presupuestos:mis_presupuestos' %}">
+
+                <h3>Mis presupuestos</h3>
+                <p>Consultar los recursos asignados al área.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'aprobaciones:solicitudes_pendientes' %}">
+
+                <h3>Solicitudes pendientes</h3>
+                <p>Revisar, aprobar o rechazar solicitudes.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'reportes:reporte_financiero' %}">
+
+                <h3>Reportes financieros</h3>
+                <p>Consultar la información financiera del área.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- FUNCIONARIO -->
+
+    {% if request.user.cargo == 'FUNCIONARIO' %}
+
+        <h2 class="titulo-seccion">
+            Mis opciones
+        </h2>
+
+        <div class="cuadricula-modulos">
+
+            <a class="tarjeta-modulo"
+               href="{% url 'gastos:crear_solicitud' %}">
+
+                <h3>Nueva solicitud de gasto</h3>
+                <p>Registrar una solicitud de recursos.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'gastos:mis_solicitudes' %}">
+
+                <h3>Mis solicitudes</h3>
+                <p>Consultar el estado de mis solicitudes.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- PERSONAL CONTABLE -->
+
+    {% if request.user.cargo == 'CONTABLE' %}
+
+        <h2 class="titulo-seccion">
+            Gestión contable
+        </h2>
+
+        <div class="cuadricula-modulos">
+
+            <a class="tarjeta-modulo"
+               href="{% url 'ejecucion:listar_desembolsos' %}">
+
+                <h3>Seguimiento de desembolsos</h3>
+                <p>Consultar pagos y saldos pendientes.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'ejecucion:registrar_desembolso' %}">
+
+                <h3>Registrar desembolso</h3>
+                <p>Registrar pagos de solicitudes aprobadas.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+            <a class="tarjeta-modulo"
+               href="{% url 'reportes:reporte_financiero' %}">
+
+                <h3>Reportes financieros</h3>
+                <p>Consultar la ejecución financiera empresarial.</p>
+                <span>Acceder &rarr;</span>
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+{% endblock %}

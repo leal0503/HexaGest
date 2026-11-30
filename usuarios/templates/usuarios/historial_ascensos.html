@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Historial de ascensos | HEXAGEST
+{% endblock %}
+
+{% block contenido %}
+
+<div class="encabezado-formulario">
+
+    <span class="etiqueta-bienvenida">
+        GESTIÓN DEL TALENTO HUMANO
+    </span>
+
+    <h1 style="margin-top: 12px;">
+        Historial de ascensos
+    </h1>
+
+    <p>
+        Consulte la trazabilidad de los cambios
+        de cargo realizados dentro de la empresa.
+    </p>
+
+</div>
+
+<div class="tarjeta">
+
+    <h2 class="titulo-seccion">
+        Registro de ascensos
+    </h2>
+
+    <div class="ficha-usuario">
+
+        <div class="dato-usuario">
+
+            <span>Total de ascensos registrados</span>
+
+            <strong style="
+                font-size: 32px;
+                color: var(--dorado-oscuro);
+            ">
+                {{ ascensos|length }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    {% if ascensos %}
+
+        <div style="overflow-x: auto;">
+
+            <table class="tabla-hexagest">
+
+                <thead>
+
+                    <tr>
+                        <th>Número</th>
+                        <th>Usuario</th>
+                        <th>Nombre completo</th>
+                        <th>Cargo anterior</th>
+                        <th>Nuevo cargo</th>
+                        <th>Autorizado por</th>
+                        <th>Motivo</th>
+                        <th>Fecha y hora</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ascenso in ascensos %}
+
+                        <tr>
+
+                            <td>
+                                {{ ascenso.pk }}
+                            </td>
+
+                            <td>
+                                {{ ascenso.usuario.username }}
+                            </td>
+
+                            <td>
+                                {{ ascenso.usuario.get_full_name|default:"Sin registrar" }}
+                            </td>
+
+                            <td>
+                                {{ ascenso.get_cargo_anterior_display }}
+                            </td>
+
+                            <td>
+
+                                <span style="
+                                    display: inline-block;
+                                    background: #FFF4D6;
+                                    color: #795A08;
+                                    padding: 7px 12px;
+                                    border-radius: 6px;
+                                    font-weight: 600;
+                                ">
+                                    {{ ascenso.get_cargo_nuevo_display }}
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ ascenso.realizado_por.get_full_name|default:ascenso.realizado_por.username }}
+                            </td>
+
+                            <td style="
+                                min-width: 180px;
+                                overflow-wrap: anywhere;
+                            ">
+                                {{ ascenso.motivo }}
+                            </td>
+
+                            <td>
+                                {{ ascenso.fecha_ascenso|date:"d/m/Y H:i" }}
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="ficha-usuario"
+             style="text-align: center;">
+
+            <h3>
+                No hay ascensos registrados
+            </h3>
+
+            <p>
+                Los cambios de cargo autorizados
+                aparecerán automáticamente en esta sección.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <div class="acciones-formulario">
+
+        <a href="{% url 'usuarios:inicio' %}"
+           class="btn btn-negro">
+
+            Volver al inicio
+
+        </a>
+
+        <a href="{% url 'usuarios:gestionar_ascensos' %}"
+           class="btn btn-dorado">
+
+            Gestionar ascensos
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

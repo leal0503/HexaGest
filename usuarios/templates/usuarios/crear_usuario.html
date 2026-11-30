@@ -1,0 +1,58 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Crear usuario | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+
+        <h1>Registrar nuevo usuario</h1>
+
+        <p>
+            Registre un nuevo integrante de la organización,
+            configure su cargo y las áreas de trabajo asignadas.
+        </p>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% include 'componentes/campos_formulario.html' %}
+
+            <div class="aviso-formulario">
+                El cargo seleccionado debe estar autorizado
+                en las áreas de trabajo asignadas.
+            </div>
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn btn-dorado">
+                    Crear usuario
+                </button>
+
+                <a href="/permisos/administrar/"
+                   class="btn btn-negro">
+                    Administración de permisos
+                </a>
+
+                <a href="{% url 'usuarios:inicio' %}"
+                   class="btn btn-negro">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

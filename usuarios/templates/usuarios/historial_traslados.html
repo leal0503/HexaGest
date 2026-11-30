@@ -1,0 +1,116 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Historial de traslados | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="encabezado-formulario">
+
+    <h1>Historial de traslados de funcionarios</h1>
+
+    <p>
+        Consulte los movimientos de personal realizados
+        entre las áreas de trabajo de la organización.
+    </p>
+
+</div>
+
+<div class="tarjeta">
+
+    <div class="acciones-listado">
+
+        <h2>Traslados registrados ({{ traslados|length }})</h2>
+
+    </div>
+
+    <div class="tabla-responsive">
+
+        <table class="tabla-hexagest">
+
+            <thead>
+                <tr>
+                    <th>Funcionario</th>
+                    <th>Usuario</th>
+                    <th>Área anterior</th>
+                    <th>Área nueva</th>
+                    <th>Fecha del traslado</th>
+                    <th>Realizado por</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for traslado in traslados %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ traslado.funcionario.get_full_name|default:traslado.funcionario.username }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ traslado.funcionario.username }}
+                        </td>
+
+                        <td>
+                            {{ traslado.area_anterior.nombre }}
+                        </td>
+
+                        <td>
+                            <span class="etiqueta-area">
+                                {{ traslado.area_nueva.nombre }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ traslado.fecha_traslado|date:"d/m/Y H:i" }}
+                        </td>
+
+                        <td>
+
+                            {% if traslado.realizado_por %}
+
+                                {{ traslado.realizado_por.get_full_name|default:traslado.realizado_por.username }}
+
+                            {% else %}
+
+                                Usuario no disponible
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6">
+                            Todavía no se han registrado
+                            traslados de funcionarios.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="acciones-formulario">
+
+    <a href="{% url 'usuarios:inicio' %}"
+       class="btn btn-negro">
+        Volver al inicio
+    </a>
+
+</div>
+
+{% endblock %}

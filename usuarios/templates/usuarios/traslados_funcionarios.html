@@ -1,0 +1,140 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Traslados de funcionarios | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="encabezado-formulario">
+
+    <h1>Traslados de funcionarios</h1>
+
+    <p>
+        Administre los movimientos de funcionarios
+        entre las áreas de trabajo de la organización.
+    </p>
+
+</div>
+
+<div class="tarjeta">
+
+    <div class="acciones-listado">
+
+        <h2>Funcionarios disponibles para traslado</h2>
+
+    </div>
+
+    <div class="aviso-formulario">
+        Solo se mostrarán las áreas de destino activas,
+        autorizadas y compatibles con el cargo del funcionario.
+    </div>
+
+    <div class="tabla-responsive">
+
+        <table class="tabla-hexagest">
+
+            <thead>
+                <tr>
+                    <th>Funcionario</th>
+                    <th>Usuario</th>
+                    <th>Área actual</th>
+                    <th>Nueva área y acción</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for elemento in funcionarios_con_formularios %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                {{ elemento.funcionario.get_full_name|default:elemento.funcionario.username }}
+                            </strong>
+                        </td>
+
+                        <td>
+                            {{ elemento.funcionario.username }}
+                        </td>
+
+                        <td>
+
+                            {% for area in elemento.funcionario.areas.all %}
+
+                                <span class="etiqueta-area">
+                                    {{ area.nombre }}
+                                </span>
+
+                            {% empty %}
+
+                                Sin área asignada
+
+                            {% endfor %}
+
+                        </td>
+
+                        <td>
+
+                            {% if elemento.formulario.fields.area_nueva.queryset.exists %}
+
+                                <form method="POST"
+                                      class="formulario-traslado"
+                                      action="{% url 'usuarios:trasladar_funcionario' elemento.funcionario.pk %}"
+                                      onsubmit="return confirm('¿Deseas confirmar el traslado de este funcionario?');">
+
+                                    {% csrf_token %}
+
+                                    {{ elemento.formulario.area_nueva }}
+
+                                    <button type="submit"
+                                            class="btn btn-dorado">
+                                        Trasladar
+                                    </button>
+
+                                </form>
+
+                                {{ elemento.formulario.area_nueva.errors }}
+                                {{ elemento.formulario.non_field_errors }}
+
+                            {% else %}
+
+                                <span class="texto-secundario">
+                                    No hay otra área compatible disponible.
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="4">
+                            No hay funcionarios activos
+                            disponibles para traslado.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="acciones-formulario">
+
+    <a href="{% url 'usuarios:inicio' %}"
+       class="btn btn-negro">
+        Volver al inicio
+    </a>
+
+</div>
+
+{% endblock %}

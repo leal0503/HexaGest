@@ -1,0 +1,56 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Editar funcionario | HEXAGEST{% endblock %}
+
+{% block contenido %}
+
+<div class="formulario-hexagest">
+
+    <div class="encabezado-formulario">
+
+        <h1>Editar funcionario</h1>
+
+        <h2>
+            {{ funcionario.get_full_name|default:funcionario.username }}
+        </h2>
+
+        <p>
+            Actualice la información del funcionario
+            y su área de trabajo asignada.
+        </p>
+
+    </div>
+
+    <div class="tarjeta">
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% include 'componentes/campos_formulario.html' %}
+
+            <div class="acciones-formulario">
+
+                <button type="submit" class="btn btn-dorado">
+                    Guardar cambios
+                </button>
+
+                <a href="{% url 'usuarios:listar_funcionarios_area' %}"
+                   class="btn btn-negro">
+                    Cancelar
+                </a>
+
+                <a href="{% url 'usuarios:inicio' %}"
+                   class="btn btn-negro">
+                    Volver al inicio
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

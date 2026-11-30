@@ -1,0 +1,279 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block titulo %}HEXAGEST{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/hexagest.css' %}">
+
+    {% block estilos %}{% endblock %}
+
+</head>
+
+<body>
+
+    <div class="estructura-sistema">
+
+        <!-- MENÚ LATERAL -->
+
+        <aside class="menu-lateral">
+
+            <div class="marca-hexagest">
+
+                <img
+                    src="{% static 'img/logo_hexagest.png' %}"
+                    alt="HEXAGEST"
+                    class="logo-hexagest"
+                >
+
+            </div>
+
+            <div class="titulo-menu">
+                MENÚ PRINCIPAL
+            </div>
+
+            <nav class="navegacion">
+
+                <a href="{% url 'usuarios:inicio' %}">
+                    Inicio
+                </a>
+
+                <!-- DIRECTOR GENERAL -->
+
+                {% if request.user.cargo == 'DIRECTOR_GENERAL' %}
+
+                    <a href="{% url 'usuarios:crear_usuario' %}">
+                        Usuarios
+                    </a>
+
+                    <a href="{% url 'areas:listar_areas' %}">
+                        Áreas de trabajo
+                    </a>
+
+                    <a href="{% url 'usuarios:listar_funcionarios_traslado' %}">
+                        Traslado de funcionarios
+                    </a>
+
+                    <a href="{% url 'usuarios:historial_traslados_funcionarios' %}">
+                        Historial de traslados
+                    </a>
+
+                    <a href="{% url 'usuarios:gestionar_ascensos' %}">
+                        Gestionar ascensos
+                    </a>
+
+                    <a href="{% url 'usuarios:historial_ascensos' %}">
+                        Historial de ascensos
+                    </a>
+
+                    <a href="{% url 'presupuestos:gestionar_presupuestos' %}">
+                        Presupuestos
+                    </a>
+
+                    <a href="{% url 'presupuestos:historial_presupuestos' %}">
+                        Historial de presupuestos
+                    </a>
+
+                    <a href="{% url 'reportes:reporte_financiero' %}">
+                        Reportes financieros
+                    </a>
+
+                    <a href="/permisos/administrar/">
+                        Administrar permisos
+                    </a>
+
+                {% endif %}
+
+                <!-- SUBDIRECTOR -->
+
+                {% if request.user.cargo == 'SUBDIRECTOR' %}
+
+                    <a href="{% url 'usuarios:listar_funcionarios_traslado' %}">
+                        Traslado de funcionarios
+                    </a>
+
+                    <a href="{% url 'reportes:reporte_financiero' %}">
+                        Reportes financieros
+                    </a>
+
+                {% endif %}
+
+                <!-- JEFE DE ÁREA -->
+
+                {% if request.user.cargo == 'JEFE_AREA' %}
+
+                    <a href="{% url 'usuarios:listar_funcionarios_area' %}">
+                        Mis funcionarios
+                    </a>
+
+                    <a href="{% url 'usuarios:crear_funcionario_area' %}">
+                        Crear funcionario
+                    </a>
+
+                    <a href="{% url 'usuarios:listar_funcionarios_inactivos' %}">
+                        Funcionarios inactivos
+                    </a>
+
+                    <a href="{% url 'presupuestos:mis_presupuestos' %}">
+                        Mis presupuestos
+                    </a>
+
+                    <a href="{% url 'aprobaciones:solicitudes_pendientes' %}">
+                        Solicitudes pendientes
+                    </a>
+
+                    <a href="{% url 'reportes:reporte_financiero' %}">
+                        Reportes financieros
+                    </a>
+
+                {% endif %}
+
+                <!-- FUNCIONARIO -->
+
+                {% if request.user.cargo == 'FUNCIONARIO' %}
+
+                    <a href="{% url 'gastos:crear_solicitud' %}">
+                        Nueva solicitud de gasto
+                    </a>
+
+                    <a href="{% url 'gastos:mis_solicitudes' %}">
+                        Mis solicitudes
+                    </a>
+
+                {% endif %}
+
+                <!-- PERSONAL CONTABLE -->
+
+                {% if request.user.cargo == 'CONTABLE' %}
+
+                    <a href="{% url 'ejecucion:listar_desembolsos' %}">
+                        Desembolsos
+                    </a>
+
+                    <a href="{% url 'ejecucion:registrar_desembolso' %}">
+                        Registrar desembolso
+                    </a>
+
+                    <a href="{% url 'reportes:reporte_financiero' %}">
+                        Reportes financieros
+                    </a>
+
+                {% endif %}
+
+            </nav>
+
+            <!-- CERRAR SESIÓN -->
+
+            <div class="menu-inferior">
+
+                <form method="POST"
+                      action="{% url 'usuarios:cerrar_sesion' %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="boton-cerrar-sesion">
+
+                        Cerrar sesión
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </aside>
+
+        <!-- ÁREA PRINCIPAL -->
+
+        <div class="area-principal">
+
+            <!-- BARRA SUPERIOR -->
+
+            <header class="barra-superior">
+
+                <div class="nombre-sistema">
+
+                    Sistema de Gestión de Gastos Empresariales
+
+                </div>
+
+                <div class="perfil-usuario">
+
+                    <div class="avatar-usuario">
+
+                        {{ request.user.first_name|default:request.user.username|first|upper }}
+
+                    </div>
+
+                    <div class="informacion-usuario">
+
+                        <strong>
+                            {{ request.user.get_full_name|default:request.user.username }}
+                        </strong>
+
+                        <span>
+                            {{ request.user.get_cargo_display }}
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- CONTENIDO DE CADA MÓDULO -->
+
+            <main class="contenido-principal">
+
+                {% if messages %}
+
+                    <div class="contenedor-mensajes">
+
+                        {% for mensaje in messages %}
+
+                            <div class="mensaje {{ mensaje.tags }}">
+                                {{ mensaje }}
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+                {% block contenido %}
+
+                {% endblock %}
+
+            </main>
+
+            <!-- PIE DE PÁGINA -->
+
+            <footer class="pie-pagina">
+
+                © {% now "Y" %} HEXAGEST |
+                Sistema de Gestión de Gastos Empresariales
+
+            </footer>
+
+        </div>
+
+    </div>
+
+    {% block scripts %}{% endblock %}
+
+</body>
+
+</html>

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block titulo %}
+    Gestión de ascensos | HEXAGEST
+{% endblock %}
+
+{% block contenido %}
+
+<div class="tarjeta">
+
+    <h1>Gestión de ascensos</h1>
+
+    <p>
+        Administre los ascensos de cargo de los
+        usuarios activos de la empresa.
+    </p>
+
+    <div style="margin: 20px 0;">
+
+        <a href="{% url 'usuarios:historial_ascensos' %}"
+           class="btn btn-dorado">
+            Historial de ascensos
+        </a>
+
+        <a href="{% url 'usuarios:inicio' %}"
+           class="btn btn-negro">
+            Volver al inicio
+        </a>
+
+    </div>
+
+    {% if usuarios %}
+
+    <div style="overflow-x: auto;">
+
+        <table class="tabla-hexagest">
+
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre completo</th>
+                    <th>Cargo actual</th>
+                    <th>Áreas asignadas</th>
+                    <th>Nuevo cargo permitido</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for usuario in usuarios %}
+
+                <tr>
+
+                    <td>{{ usuario.username }}</td>
+
+                    <td>
+                        {{ usuario.get_full_name|default:"Sin registrar" }}
+                    </td>
+
+                    <td>
+                        {{ usuario.get_cargo_display }}
+                    </td>
+
+                    <td>
+
+                        {% for area in usuario.areas.all %}
+
+                            {{ area.nombre }}
+
+                            {% if not area.activa %}
+                                (Inactiva)
+                            {% endif %}
+
+                            {% if not forloop.last %},
+                            {% endif %}
+
+                        {% empty %}
+
+                            Sin área asignada
+
+                        {% endfor %}
+
+                    </td>
+
+                    <td>
+
+                        {% if usuario.cargo == 'FUNCIONARIO' %}
+
+                            Jefe de área
+
+                        {% elif usuario.cargo == 'JEFE_AREA' %}
+
+                            Subdirector
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <a href="{% url 'usuarios:ascender_usuario' usuario.pk %}"
+                           class="btn btn-dorado">
+
+                            Ascender
+
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>
+            No existen usuarios disponibles para ascender.
+        </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
